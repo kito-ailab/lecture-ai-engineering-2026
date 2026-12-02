@@ -1,0 +1,14 @@
+services:
+  tools:
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    volumes:
+      - ..:/workspace
+      - aws-config:/home/node/.aws
+
+volumes:
+  aws-config:

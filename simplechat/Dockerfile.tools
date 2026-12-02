@@ -1,0 +1,23 @@
+FROM hashicorp/terraform:1.17.2 AS terraform
+FROM amazon/aws-cli:latest AS awscli
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /home/node/.aws \
+    && chown node:node /home/node/.aws
+
+COPY --from=terraform /bin/terraform /usr/local/bin/terraform
+COPY --from=awscli /usr/local/aws-cli/ /usr/local/aws-cli/
+RUN ln -s /usr/local/aws-cli/v2/current/bin/aws /usr/local/bin/aws \
+    && ln -s /usr/local/aws-cli/v2/current/bin/aws_completer /usr/local/bin/aws_completer
+
+ENV HOME=/home/node \
+    AWS_REGION=us-east-1 \
+    AWS_PAGER="" \
+    CHECKPOINT_DISABLE=1
+
+WORKDIR /workspace
+USER node
+CMD ["bash"]
